@@ -65,9 +65,13 @@ The project uses a public MQTT broker for demonstration.
 - Add mobile-friendly dashboard.
 - Add cloud data storage.
 - Implement battery power optimization.
-
+  
 ## Author
 Aravindan
 
 ## Project Type
 Embedded Systems and IoT Capstone Project
+
+## Dashboard Preview
+
+![IoT Environmental Monitoring Dashboard](dashboard-screenshot.jpg)
