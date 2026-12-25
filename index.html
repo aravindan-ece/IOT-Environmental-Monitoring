@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>IoT Environmental Monitoring</title>
+
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  text-align: center;
+  padding: 25px;
+}
+
+h1 {
+  color: #183153;
+}
+
+.container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  width: 220px;
+  box-shadow: 0 3px 12px #0002;
+}
+
+.value {
+  font-size: 38px;
+  color: #1676cc;
+  font-weight: bold;
+}
+
+.status {
+  margin: 20px;
+  font-weight: bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>IoT Environmental Monitoring System</h1>
+
+<p>Real-Time Sensor Dashboard</p>
+
+<div class="status" id="status">
+Connecting to MQTT...
+</div>
+
+<div class="container">
+
+<div class="card">
+<h2>Temperature</h2>
+<div class="value" id="temp">-- °C</div>
+</div>
+
+<div class="card">
+<h2>Humidity</h2>
+<div class="value" id="humidity">-- %</div>
+</div>
+
+</div>
+
+<p id="lastUpdate">Last update: Waiting...</p>
+
+<script>
+
+const topic = "upstart/capstone/envmon-7f3a9";
+
+const client = mqtt.connect(
+  "wss://broker.hivemq.com:8884/mqtt"
+);
+
+const status = document.getElementById("status");
+
+client.on("connect", function() {
+  status.innerText = "MQTT Connected";
+  client.subscribe(topic);
+});
+
+client.on("message", function(topic, message) {
+  try {
+    const data = JSON.parse(message.toString());
+
+    document.getElementById("temp").innerText =
+      data.temperature.toFixed(2) + " °C";
+
+    document.getElementById("humidity").innerText =
+      data.humidity.toFixed(2) + " %";
+
+    document.getElementById("lastUpdate").innerText =
+      "Last update: " + new Date().toLocaleTimeString();
+
+  } catch(error) {
+    console.log("Invalid sensor data", error);
+  }
+});
+
+client.on("error", function(error) {
+  status.innerText = "MQTT Connection Error";
+  console.log(error);
+});
+
+client.on("offline", function() {
+  status.innerText = "MQTT Offline";
+});
+
+</script>
+
+</body>
+</html>
